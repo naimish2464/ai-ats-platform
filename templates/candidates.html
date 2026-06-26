@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidates</title>
+    <link rel="icon" href="./static/images/favion2.png" type="image/png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 95%;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            margin: 10px auto;
+        }
+
+        .accordion {
+            background: #f9f9f9;
+            color: #333;
+            cursor: pointer;
+            padding: 12px;
+            width: 100%;
+            text-align: left;
+            border: none;
+            outline: none;
+            transition: background 0.3s;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion:hover {
+            background: #f0f0f0;
+        }
+
+        .panel {
+            padding: 0 15px;
+            background: #ffffff;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel.open {
+            max-height: 300px;
+        }
+
+        .candidate {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .candidate:last-child {
+            border-bottom: none;
+        }
+
+
+        .candidate span {
+            font-size: 14px;
+        }
+
+
+        .back-link {
+            text-decoration: none;
+            color: #333;
+            font-size: 18px;
+            position: absolute;
+            left: 20px;
+            top: 20px;
+        }
+
+        
+        .resume-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .resume-content {
+            background-color: #fff;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 800px;
+            height: 80%;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .btns {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            
+            z-index: 1001;
+        }
+
+
+        iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        
+        #pdf-popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        }
+
+        #pdf-container {
+        width: 50%;
+        height: 90%;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        }
+
+        #pdf-print {
+            background: DodgerBlue;
+            color: white;
+            cursor: pointer;
+            border: none;
+            border-radius: 3px;
+            height: 21px;
+        }
+
+        #pdf-close {
+            background: red;
+            color: white;
+            cursor: pointer;
+            border: none;
+            border-radius: 3px;
+            height: 21px;
+        }
+        
+
+        
+
+        /* Calendar input field */
+        .popup-date-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+
+        /* Focus effect on the calendar input */
+        .popup-date-input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+
+        
+
+        /* Close button */
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+            background: none;
+            border: none;
+            transition: color 0.3s ease;
+        }
+
+        /* Close button hover effect */
+        .close-btn:hover {
+            color: #d9534f;
+        }
+
+    
+        .schedule-meeting-btn {
+            padding: 12px 20px;
+            margin-top: 10px;
+            cursor: pointer;
+            background-color: #007bff; /* Primary color */
+            color: white; /* Text color */
+            border: none; /* No border */
+            border-radius: 4px; /* Rounded corners */
+            font-size: 14px; /* Font size */
+            transition: background-color 0.3s ease; /* Smooth transition for hover effect */
+        }
+
+        /* Schedule button hover effect */
+        .schedule-meeting-btn:hover {
+            background-color: #0056b3; /* Darker shade on hover */
+        }
+
+        .loader {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 8px solid #f3f3f3; /* Light grey */
+            border-top: 8px solid #3498db; /* Blue */
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 2s linear infinite; /* Spin animation */
+            z-index: 10000; /* Ensure it's on top */
+            background-color: rgba(0, 0, 0, 0.2); /* Semi-transparent background */
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {  /* Example breakpoint - adjust as needed */
+            .container {
+                max-width: 98%; /* Almost full width on very small screens */
+                padding: 10px;
+            }
+
+            .accordion {
+                font-size: 14px;
+                padding: 10px;
+            }
+
+            .panel {
+                padding: 0 10px;
+            }
+
+            .candidate {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .candidate span {
+                font-size: 14px;
+                margin-bottom: 5px;
+            }
+
+            .show-pdf-btn, .schedule-meeting-btn {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+
+            
+
+            .back-link {
+                font-size: 14px;
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+        }
+
+
+        #pdf-container {
+            width: 90%; /* Wider PDF viewer on smaller screens */
+            height: 90%;
+        }
+
+        .calendar-popup {
+            position: absolute; /* Changed to absolute */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #fff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 10px; /* Reduced padding */
+            z-index: 9999;
+            width: auto; /* Changed to auto */
+            border-radius: 8px;
+            display: none; /* Initially hidden */
+        }
+
+        /*------------------------------------------------------------------------*/
+        .flatpickr-calendar {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); /* Softer shadow */
+            border-radius: 8px;
+            overflow: hidden; /* Prevents content from overflowing rounded corners */
+            font-family: 'Inter', sans-serif; /* Inherit your main font */
+        }
+
+        .flatpickr-day {
+            border-radius: 50%; /* Rounded day numbers */
+            height: 30px; /* Consistent height for day cells */
+            width: 30px; /* Consistent width for day cells */
+            line-height: 30px; /* Vertically center the day number */
+            text-align: center; /* Horizontally center the day number */
+            font-size: 14px; /* Adjust font size as needed */
+            transition: background-color 0.2s ease, color 0.2s ease; /* Smooth transitions */
+        }
+
+        .flatpickr-day.selected, .flatpickr-day:hover {
+            background-color: #007bff; /* Highlight selected/hovered day */
+            color: #fff;
+        }
+
+        .flatpickr-weekday {
+            font-weight: 500; /* Slightly bolder weekday names */
+            color: #555; /* Darker weekday color */
+        }
+
+        .flatpickr-time {
+            text-align: center;
+            padding: 5px 0;
+        }
+        .flatpickr-current-time{
+            font-size: 14px;
+        }
+
+        .flatpickr-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da; /* Bootstrap-like border */
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .flatpickr-input:focus {
+            border-color: #80bdff;
+            outline: 0;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25); /* Bootstrap-like focus ring */
+        }
+
+        @media (max-width: 768px) {
+            .flatpickr-calendar {
+                width: 95%; /* Make calendar almost full width on smaller screens */
+                font-size: 14px; /* Smaller font on mobile */
+            }
+
+            .flatpickr-day {
+                height: 25px; /* Smaller day cells */
+                width: 25px;
+                line-height: 25px;
+                font-size: 12px;
+            }
+            .flatpickr-time{
+                font-size: 12px;
+            }
+
+            .flatpickr-input {
+                font-size: 14px;
+            }
+        }
+
+        .schedule-meeting-btn {
+            /* ... existing styles ... */
+            margin-top: 10px; /* Add some top margin */
+            width: 100%; /* Make the button full width of the calendar */
+            box-sizing: border-box; /* Include padding in width calculation */
+        }
+
+        .flatpickr-wrapper { /* Target the Flatpickr wrapper */
+            position: relative; /* For positioning the button */
+        }
+
+        .candidate button {
+            background: none; /* Remove background */
+            border: none; /* Remove border */
+            padding: 0; /* Remove padding */
+            color: #007bff; /* Set link color (usually blue) */
+            text-decoration: none; /* Add underline */
+            cursor: pointer; /* Make cursor a pointer */
+            font-size: 16px; /* Inherit or set font size */
+            font-family: inherit; /* Inherit font family */
+            transition: color 0.3s ease;
+            transform: translate(-50%, -50%); 
+
+        }
+
+        .candidate div {
+            position: relative;
+            display: inline-block;
+        }
+
+    </style>
+</head>
+<body>
+    <a href="/" class="back-link">
+        <span style="margin-right: 5px;">&#8592;</span> Back to Home
+    </a>
+
+    <h1 style="text-align: center; margin-bottom: 20px;">Selected Candidates</h1>
+
+    <div class="container" id="job-container">
+        <!-- Dynamic content will be injected here -->
+    </div>
+    <div id="pdf-popup">
+        <div id="pdf-container">
+        <iframe id="pdf-frame"></iframe>
+        <div class="btns" >
+                <button id="pdf-print">Print</button>
+                <button id="pdf-close">Close</button>
+            </div>
+        </div>
+    </div>
+    <div class="loader" id="loading"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const pdfPopup = document.getElementById('pdf-popup');
+            const pdfClose = document.getElementById('pdf-close');
+            const pdfCanvas = document.getElementById('pdf-canvas');
+            const pdfFrame = document.getElementById('pdf-frame');
+            const pdfPrint = document.getElementById('pdf-print');
+            const pdfContainer = pdfPopup.querySelector('iframe');
+            
+
+            // Fetch the selected candidates data from the API
+            fetch('https://www.yourbestrecruiter.ai/selected_candidates')
+                .then(response => response.json())
+                .then(data => {
+                    const jobContainer = document.getElementById('job-container');
+
+                    // Iterate over the jobs and display each one
+                    data.jobs.forEach(job => {
+                        if (job.selected_candidates.length === 0) {
+                            return;
+                        }
+                        const jobElement = document.createElement('div');
+
+                        const accordionButton = document.createElement('button');
+                        accordionButton.classList.add('accordion');
+                        accordionButton.setAttribute('data-job-id', job.job_id);
+                        accordionButton.innerHTML = `
+                            <h3>${job.job_title}</h3>
+                            <i class="bi bi-chevron-down"></i>
+                        `;
+
+                        const panelDiv = document.createElement('div');
+                        panelDiv.id = job.job_id;
+                        panelDiv.classList.add('panel');
+
+                        job.selected_candidates.forEach(candidate => {
+                            const candidateDiv = document.createElement('div');
+                            candidateDiv.classList.add('candidate');
+                            candidateDiv.innerHTML = `
+                                    <span>
+                                        ${candidate.candidate_name}<br>
+                                        <small>Score: ${candidate.score}</small>
+                                    </span>
+                                    <div class="button-container">
+
+                                        <button class="show-pdf-btn" data-id="${job.job_id}"  data-value="${candidate.filename}">view resume</button>
+                                    </div>
+                                    <span>
+                                        <i class="bi bi-calendar" onclick="showDatePopup(event, '${candidate.candidate_name}', '${candidate.email}')"></i>
+                                        <input type="text" class="date-input" style="display: none;" />
+                                    </span>
+                                `;
+                            panelDiv.appendChild(candidateDiv);
+                        });
+
+                        jobElement.appendChild(accordionButton);
+                        jobElement.appendChild(panelDiv);
+                        jobContainer.appendChild(jobElement);
+                    });
+
+                    // Initialize accordion functionality
+                    const accordions = document.querySelectorAll('.accordion');
+                    accordions.forEach(button => {
+                        button.addEventListener('click', () => {
+                            const panel = document.getElementById(button.dataset.jobId);
+                            const isOpen = panel.classList.contains('open');
+
+                            // Close all panels
+                            document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+                            document.querySelectorAll('.bi').forEach(icon => {
+                                icon.classList.replace('bi-chevron-up', 'bi-chevron-down');
+                            });
+
+                            // Open the clicked panel if it was closed
+                            if (!isOpen) {
+                                panel.classList.add('open');
+                                button.querySelector('.bi').classList.replace('bi-chevron-down', 'bi-chevron-up');
+                            }
+                        });
+                    });
+
+                    // Add event listeners to all show-pdf buttons after they are created
+                    const showPdfButtons = document.querySelectorAll('.show-pdf-btn');
+                    showPdfButtons.forEach(button => {
+                        button.addEventListener('click', async () => {
+                            const jobId = button.getAttribute('data-id'); // Get job_id from data-id attribute
+                            const filename = button.getAttribute('data-value');
+                            console.log("============== file name : ", filename)
+                           // Get filename from data-value attribute
+                            const pdfPath = `/attachments/${jobId}/${filename}`; // Construct the URL to the PDF
+                            pdfPopup.style.display = 'flex';
+                            const iframe = pdfPopup.querySelector('iframe'); // Assuming there's an <iframe> 
+                            iframe.src = '';
+                            
+                            try {
+                               const  pdfDoc = await pdfjsLib.getDocument(pdfPath).promise; // Fetch the PDF 
+                                await renderPdfToIframe(iframe, pdfDoc);
+                            } catch (error) {
+                                console.error('Error loading PDF:', error);
+                                alert('Failed to load PDF. Please try again.');
+                            }
+                            
+                        });
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching data:', error);
+                });
+
+            const renderPdfToIframe = async (iframe, pdfDoc) => {
+                const page = await pdfDoc.getPage(1); // Get the first page of the PDF
+                const scale = 1.5; // Adjust the scale as needed
+                const viewport = page.getViewport({ scale });
+
+                // Create a canvas for rendering
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                // Render the page to the canvas
+                const renderCtx = {
+                    canvasContext: ctx,
+                    viewport: viewport,
+                };
+                await page.render(renderCtx).promise;
+
+                // Embed the canvas as an image in the iframe
+                iframe.srcdoc = `
+                <img  style="width: 105%; overflow-x: hidden;" class="pdf" src="${canvas.toDataURL()}" alt="PDF Page"></img>
+                `;
+            };
+
+
+            pdfClose.addEventListener('click', () => {
+                pdfPopup.style.display = 'none';
+                pdfFrame.src = ''; 
+            });
+
+            pdfPrint.addEventListener('click', () => {
+                pdfFrame.contentWindow.focus();
+                pdfFrame.contentWindow.print();
+            });
+
+            
+        });
+
+    
+        function showDatePopup(event, candidateName, candidateEmail) {
+            const input = event.target.closest('span').querySelector('.date-input');
+            input.style.display = 'block'; // Show the input field
+            
+            const fp = flatpickr(input, {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i", // For displaying in the date picker
+                onChange: function (selectedDates) {
+                    const selectedDate = selectedDates[0];
+                    
+                    input.style.display = 'none'; // Hide the input field after selection
+                    
+                    // Create the "Schedule Meeting" button inside the calendar popup
+                    const scheduleButton = document.createElement('button');
+                    scheduleButton.textContent = 'Schedule Meeting';
+                    scheduleButton.classList.add('schedule-meeting-btn');
+                    
+                    scheduleButton.addEventListener('click', async () => {
+                        const datetime = selectedDate.value;
+                        const isoDateTime = selectedDate.toISOString(); // Converts to ISO string format
+
+                        const loader = document.getElementById('loading');
+                        loader.style.display = 'block';
+
+                        
+
+                        try {
+                            const response = await fetch('/schedule_meeting', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    candidate_email: 'nak.logixbuilt@gmail.com', // Use the correct candidate email
+                                    recruiter_email: "devradhekrishna1@gmail.com", // Replace with actual recruiter 
+                                    datetime: isoDateTime
+                                })
+                            });
+
+                            const data = await response.json();
+                            if (data.success) {
+                                fp.close();
+                                alert(`Meeting scheduled for:\nCandidate: ${candidateName}\nEmail: ${candidateEmail}`)
+                                
+                                // Close the Flatpickr popup after success
+                                
+                            } else {
+                                fp.close();
+                                alert("Error scheduling meeting. Please try again.");
+                            }
+                        } catch (error) {
+                            console.error("Error during fetch:", error);
+                            alert("An error occurred. Please try again later."); // More generic alert
+                        } finally {
+                            loader.style.display = 'none'; // Hide loader regardless of success/failure
+                        }
+
+                        // Format the alert message properly
+                        const formattedDate = selectedDate.toLocaleString(); // Converts to a readable date-time format
+                        
+                    });
+
+                    // Append the button to the calendar popup
+                    const calendarPopup = document.querySelector('.flatpickr-calendar');
+                    if (calendarPopup) {
+                        const existingButton = calendarPopup.querySelector('.schedule-meeting-btn');
+                        if (existingButton) {
+                            existingButton.remove();
+                        }
+                        calendarPopup.appendChild(scheduleButton);
+                    }
+                }
+            });
+
+            input.focus(); // Focus on the input field to open the date picker
+        }
+
+    
+    </script>
+</body>
+</html>
